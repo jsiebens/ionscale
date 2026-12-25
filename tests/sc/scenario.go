@@ -22,6 +22,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"os/exec"
 	"strings"
 	"sync"
 	"testing"
@@ -342,44 +343,23 @@ func prepareDockerPoolAndImages() {
 
 	pool, _ = dockertest.NewPool("")
 
-	buildOpts := &dockertest.BuildOptions{
-		ContextDir: "../",
-		Dockerfile: "tests/docker/tailscale/Dockerfile",
-		BuildArgs: []docker.BuildArg{
-			{
-				Name:  "TAILSCALE_VERSION",
-				Value: targetVersion,
-			},
-		},
-	}
+	// Images are built with the docker CLI: the client bundled with dockertest
+	// pins builds to API v1.25, which Docker 29 and later reject (minimum v1.40).
+	buildImage(fmt.Sprintf("ts-%s", strings.Replace(targetVersion, ".", "-", -1)), "tests/docker/tailscale/Dockerfile", "TAILSCALE_VERSION="+targetVersion)
+	buildImage("ionscale-test", "tests/docker/ionscale/Dockerfile")
+}
 
-	err := pool.Client.BuildImage(docker.BuildImageOptions{
-		Name:         fmt.Sprintf("ts-%s", strings.Replace(targetVersion, ".", "-", -1)),
-		Dockerfile:   buildOpts.Dockerfile,
-		OutputStream: io.Discard,
-		ContextDir:   buildOpts.ContextDir,
-		BuildArgs:    buildOpts.BuildArgs,
-		Platform:     buildOpts.Platform,
-	})
-	if err != nil {
-		log.Fatal(err)
+func buildImage(name string, dockerfile string, buildArgs ...string) {
+	args := []string{"build", "-q", "-t", name, "-f", dockerfile}
+	for _, a := range buildArgs {
+		args = append(args, "--build-arg", a)
 	}
+	args = append(args, ".")
 
-	buildOpts = &dockertest.BuildOptions{
-		ContextDir: "../",
-		Dockerfile: "tests/docker/ionscale/Dockerfile",
-	}
-
-	err = pool.Client.BuildImage(docker.BuildImageOptions{
-		Name:         "ionscale-test",
-		Dockerfile:   buildOpts.Dockerfile,
-		OutputStream: io.Discard,
-		ContextDir:   buildOpts.ContextDir,
-		BuildArgs:    buildOpts.BuildArgs,
-		Platform:     buildOpts.Platform,
-	})
-	if err != nil {
-		log.Fatal(err)
+	cmd := exec.Command("docker", args...)
+	cmd.Dir = "../"
+	if out, err := cmd.CombinedOutput(); err != nil {
+		log.Fatalf("building image %s: %v\n%s", name, err, out)
 	}
 }
 
