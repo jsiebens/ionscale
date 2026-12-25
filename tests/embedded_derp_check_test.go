@@ -17,6 +17,6 @@ func TestNetCheckWithEmbeddedDERP(t *testing.T) {
 
 		report, err := tsNode.NetCheck()
 		require.NoError(t, err)
-		require.Equal(t, 1000, report.PreferredDERP)
+		require.EqualValues(t, 1000, report.PreferredDERP)
 	})
 }

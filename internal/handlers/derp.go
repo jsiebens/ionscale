@@ -5,26 +5,25 @@ import (
 	"github.com/labstack/echo/v4"
 	"go.uber.org/zap"
 	"net/http"
-	"tailscale.com/derp"
-	"tailscale.com/derp/derphttp"
+	"tailscale.com/derp/derpserver"
 	"tailscale.com/types/key"
 )
 
 func NewDERPHandler() *DERPHandlers {
 	logger := zap.L().Named("derp")
 	return &DERPHandlers{
-		s: derp.NewServer(key.NewNode(), func(format string, args ...any) {
+		s: derpserver.New(key.NewNode(), func(format string, args ...any) {
 			logger.Debug(fmt.Sprintf(format, args...))
 		}),
 	}
 }
 
 type DERPHandlers struct {
-	s *derp.Server
+	s *derpserver.Server
 }
 
 func (h *DERPHandlers) Handler(c echo.Context) error {
-	derphttp.Handler(h.s).ServeHTTP(c.Response(), c.Request())
+	derpserver.Handler(h.s).ServeHTTP(c.Response(), c.Request())
 	return nil
 }
 

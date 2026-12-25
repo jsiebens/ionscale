@@ -312,14 +312,14 @@ func (c *Config) ReadServerKeys(defaultKeys *domain.ControlKeys) (*ServerKeys, e
 func (c *Config) DefaultDERPMap() *tailcfg.DERPMap {
 	if c.derpHost == c.stunHost {
 		return &tailcfg.DERPMap{
-			Regions: map[int]*tailcfg.DERPRegion{
-				c.DERP.Server.RegionID: {
-					RegionID:   c.DERP.Server.RegionID,
+			Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{
+				tailcfg.DERPRegionID(c.DERP.Server.RegionID): {
+					RegionID:   tailcfg.DERPRegionID(c.DERP.Server.RegionID),
 					RegionCode: c.DERP.Server.RegionCode,
 					RegionName: c.DERP.Server.RegionName,
 					Nodes: []*tailcfg.DERPNode{
 						{
-							RegionID: c.DERP.Server.RegionID,
+							RegionID: tailcfg.DERPRegionID(c.DERP.Server.RegionID),
 							Name:     "ionscale",
 							HostName: c.derpHost,
 							DERPPort: c.derpPort,
@@ -332,21 +332,21 @@ func (c *Config) DefaultDERPMap() *tailcfg.DERPMap {
 	}
 
 	return &tailcfg.DERPMap{
-		Regions: map[int]*tailcfg.DERPRegion{
-			c.DERP.Server.RegionID: {
-				RegionID:   c.DERP.Server.RegionID,
+		Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{
+			tailcfg.DERPRegionID(c.DERP.Server.RegionID): {
+				RegionID:   tailcfg.DERPRegionID(c.DERP.Server.RegionID),
 				RegionCode: c.DERP.Server.RegionCode,
 				RegionName: c.DERP.Server.RegionName,
 				Nodes: []*tailcfg.DERPNode{
 					{
-						RegionID: c.DERP.Server.RegionID,
+						RegionID: tailcfg.DERPRegionID(c.DERP.Server.RegionID),
 						Name:     "stun",
 						HostName: c.stunHost,
 						STUNOnly: true,
 						STUNPort: c.stunPort,
 					},
 					{
-						RegionID: c.DERP.Server.RegionID,
+						RegionID: tailcfg.DERPRegionID(c.DERP.Server.RegionID),
 						Name:     "derp",
 						HostName: c.derpHost,
 						DERPPort: c.derpPort,

@@ -11,7 +11,7 @@ import (
 
 func LoadDERPSources(c *config.Config) (*tailcfg.DERPMap, error) {
 	derpMap := &tailcfg.DERPMap{
-		Regions: map[int]*tailcfg.DERPRegion{},
+		Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{},
 	}
 
 	var merr *multierror.Error

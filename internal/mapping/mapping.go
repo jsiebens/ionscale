@@ -124,7 +124,7 @@ func ToNode(capVer tailcfg.CapabilityVersion, m *domain.Machine, tailnet *domain
 		allowedIPs = append(allowedIPs, netip.MustParsePrefix("0.0.0.0/0"), netip.MustParsePrefix("::/0"))
 	}
 
-	var derp int
+	var derp tailcfg.DERPRegionID
 	var legacyDerp string
 	if hostinfo.NetInfo != nil {
 		derp = hostinfo.NetInfo.PreferredDERP
